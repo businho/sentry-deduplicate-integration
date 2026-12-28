@@ -10,13 +10,16 @@ packages = [{include = "sentry_deduplicate_integration"}]
 python = "^3.10"
 sentry-sdk = ">=1.12.0"
 
-[tool.poetry.group.dev.dependencies]
-pytest = "^7.2.0"
-fakeredis = "^2.21"
-pytest-black = "^0.3.12"
-pytest-cov = "^4.0.0"
-pytest-mock = "^3.10.0"
-pytest-ruff = "^0.0.2"
+[dependency-groups]
+dev = [
+    "fakeredis>=2.21",
+    "pytest>=8",
+    "pytest-cov>=7",
+    "pytest-mock>=3.15",
+    "pytest-ruff>=0.6",
+    # Pinned, because a new release of ruff can bring new rules.
+    "ruff==0.17.8",
+]
 
 [build-system]
 requires = ["poetry-core"]
@@ -31,4 +34,11 @@ skip_covered = true
 show_missing = true
 
 [tool.pytest.ini_options]
-addopts = "--cov --black --ruff"
+addopts = "--cov --ruff --ruff-format"
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+# Explicit, because the default rules change between releases of ruff.
+select = ["E", "F", "W", "I"]

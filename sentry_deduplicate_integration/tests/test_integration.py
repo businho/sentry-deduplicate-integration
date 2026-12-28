@@ -1,8 +1,8 @@
 import sys
 from unittest import mock
 
-import pytest
 import fakeredis
+import pytest
 import sentry_sdk
 
 from sentry_deduplicate_integration import SentryDeduplicateIntegration

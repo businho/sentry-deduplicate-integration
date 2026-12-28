@@ -1,38 +1,41 @@
-# This workflow will install Python dependencies, run tests and lint with a variety of Python versions
-# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-python
-
 name: Python package
 
 on:
   push:
     branches: [ "main" ]
   pull_request:
-    branches: [ "main" ]
+
+permissions:
+  contents: read
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
         sentry-sdk-version: ["sentry-sdk>=1.12,<2", "sentry-sdk>=2,<3"]
+        # sentry-sdk 1 fails to capture an exception on Python 3.13 and newer.
         exclude:
           - python-version: "3.13"
             sentry-sdk-version: "sentry-sdk>=1.12,<2"
+          - python-version: "3.14"
+            sentry-sdk-version: "sentry-sdk>=1.12,<2"
+          - python-version: "3.15"
+            sentry-sdk-version: "sentry-sdk>=1.12,<2"
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
-    - name: Install Poetry
-      uses: snok/install-poetry@v1
     - name: Install dependencies
-      run: poetry install
-    - name: Install sentry-sdk ${{ matrix.sentry-sdk-version }}
-      run: poetry run pip install "${{ matrix.sentry-sdk-version }}"
-    - name: Test with pytest
-      run: poetry run pytest
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install -e . --group dev "${{ matrix.sentry-sdk-version }}"
+    - name: Test
+      run: pytest
